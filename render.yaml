@@ -1,0 +1,23 @@
+databases:
+  - name: mers-django-db
+    plan: free
+    databaseName: mers_django
+    user: mers_django
+
+services:
+  - type: web
+    name: mers-django
+    runtime: python
+    plan: free
+    rootDir: student_information_system
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input
+    startCommand: python manage.py migrate --noinput && python manage.py migrate --database=teachers --noinput && gunicorn student_information_system.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mers-django-db
+          property: connectionString
